@@ -32,6 +32,7 @@ MENSAJES = {
     "int_parsing": "Tiene que ser un número entero",
     "bool_parsing": "Tiene que ser verdadero o falso",
     "json_invalid": "El JSON enviado no es válido",
+    "value_error": "{error}",
 }
 
 

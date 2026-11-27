@@ -57,9 +57,13 @@ scripts/           tareas sueltas, como importar el catálogo
 | Recurso | Ruta |
 |---|---|
 | Categorías | `/api/categorias` (GET, POST, PUT, DELETE) |
-| Productos | `/api/productos` (GET; filtros opcionales: `?idCategoria=&texto=&destacado=`) |
+| Productos | `/api/productos` (GET, POST, PUT, DELETE; filtros del GET: `?idCategoria=&texto=&destacado=`) |
 
 `texto` busca por nombre, descripción, código del producto o código de un talle.
+
+Al crear o editar un producto se mandan sus variantes (talles) e imágenes en una lista, en el orden en que se muestran. Al editar, la lista reemplaza a la anterior.
+
+Reglas: el identificador (`slug`) no se repite; un código de la lista de precios no puede usarlo otro producto (sí varios talles del mismo); la categoría tiene que existir; no puede haber dos talles con el mismo nombre.
 
 ## Errores
 

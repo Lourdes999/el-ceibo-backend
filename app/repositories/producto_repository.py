@@ -49,3 +49,33 @@ class ProductoRepository:
 
     def buscar_por_id(self, id_producto: int) -> Producto | None:
         return self.db.scalar(self._consulta_base().where(Producto.id_producto == id_producto))
+
+    def existe_slug(self, slug: str, excepto_id: int | None = None) -> bool:
+        consulta = select(Producto.id_producto).where(Producto.slug == slug)
+        if excepto_id is not None:
+            consulta = consulta.where(Producto.id_producto != excepto_id)
+        return self.db.scalar(consulta) is not None
+
+    def codigo_en_uso(self, codigo: str, excepto_id: int | None = None) -> bool:
+        """True si otro producto ya usa ese código, como código propio o en alguno de sus talles."""
+        del_producto = select(Producto.id_producto).where(Producto.codigo == codigo)
+        de_variante = select(Variante.id_producto).where(Variante.codigo == codigo)
+        if excepto_id is not None:
+            del_producto = del_producto.where(Producto.id_producto != excepto_id)
+            de_variante = de_variante.where(Variante.id_producto != excepto_id)
+        return self.db.scalar(del_producto.limit(1)) is not None or self.db.scalar(de_variante.limit(1)) is not None
+
+    def guardar(self, producto: Producto) -> Producto:
+        self.db.add(producto)
+        self.db.commit()
+        return self.buscar_por_id(producto.id_producto)
+
+    def eliminar(self, producto: Producto) -> None:
+        self.db.delete(producto)
+        self.db.commit()
+
+    def vaciar_variantes_e_imagenes(self, producto: Producto) -> None:
+        """Borra las variantes e imágenes actuales antes de cargar las nuevas (si no, chocan)."""
+        producto.variantes.clear()
+        producto.imagenes.clear()
+        self.db.flush()
